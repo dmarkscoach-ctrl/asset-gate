@@ -1,3 +1,4 @@
+
 // Builds the search index the gate serves: asset records in blocks, word postings in buckets, one facet number per
 // asset. Input: cache/packs/<pack>/metadata.jsonl (from scripts/fetch-sources.sh) and the codepawl/asset-index
 // metadata.jsonl. Output: dist/index/v1/...
@@ -23,7 +24,7 @@ const assetIndexPath = argumentList.includes("--asset-index")
 
 const BLOCK_SIZE = 20;
 const CARD_BLOCK_SIZE = 50;
-const CARD_FIELDS = ["id", "title", "source", "kind", "category", "licence", "size_m", "surface_m", "file_units", "triangles", "rigged", "animated", "pack", "thumbnail", "link_out"];
+const CARD_FIELDS = ["id", "title", "source", "kind", "category", "style", "licence", "size_m", "surface_m", "file_units", "triangles", "rigged", "animated", "pack", "thumbnail", "link_out"];
 const MAX_POSTINGS_PER_WORD = 6000;
 const READ_ON = new Date().toISOString().slice(0, 10);
 
