@@ -1,3 +1,4 @@
+
 // Text handling shared by the index build and the search, so both cut words the same way.
 
 const STOP_WORDS = new Set([
@@ -6,12 +7,29 @@ const STOP_WORDS = new Set([
   "me", "i", "need", "want", "find", "get", "please", "x",
 ]);
 
-// A few words people use for the same thing. Each maps to the word the libraries use most.
+// Common alternative names mapped to words used by asset libraries.
 const SYNONYMS = {
   couch: "sofa", automobile: "car", vehicle: "car", seat: "chair", stool: "chair", lamp: "light",
   rug: "carpet", bin: "trash", garbage: "trash", plant: "plant", shrub: "bush", boulder: "rock",
   stone: "rock", pebble: "rock", skybox: "hdri", environment: "hdri", texture: "material",
   wood: "wood", wooden: "wood", metallic: "metal", tree: "tree", fish: "fish", robot: "robot",
+
+  airplane: "aircraft",
+  aeroplane: "aircraft",
+  plane: "aircraft",
+  warplane: "aircraft",
+  jetplane: "aircraft",
+  chopper: "helicopter",
+  heli: "helicopter",
+  fighter: "fighter",
+  jet: "jet",
+  military: "military",
+  automobile: "car",
+  automobile: "car",
+  truck: "vehicle",
+  lorry: "vehicle",
+  bike: "motorcycle",
+  motorbike: "motorcycle",
 };
 
 function stem(word) {
@@ -27,18 +45,27 @@ export function words(text) {
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
+    // Keep aircraft model names such as F-16 together as f16.
+    .replace(/\b([a-z])[- ](\d{1,3})\b/gi, "$1$2")
     .split(/[^a-z0-9]+/)
     .filter((word) => word.length > 1 && !STOP_WORDS.has(word) && !/^\d+$/.test(word))
     .map(stem);
 }
 
-// Two-word names that the libraries call by another word. Matched on the cut words, before synonyms.
+// Phrases that asset libraries may describe using different terminology.
 const PHRASES = {
   "robot dog": "quadruped robot",
   "robotic dog": "quadruped robot",
   "robot hand": "end effector robot",
   "robot gripper": "end effector robot",
   "humanoid robot": "humanoid robot",
+  "fighter jet": "fighter aircraft",
+  "jet fighter": "fighter aircraft",
+  "fighter plane": "fighter aircraft",
+  "combat aircraft": "military aircraft",
+  "military jet": "military aircraft",
+  "war plane": "military aircraft",
+  "air force jet": "military aircraft",
 };
 
 function expandPhrases(cutWords) {
@@ -46,7 +73,9 @@ function expandPhrases(cutWords) {
   let expanded = joined;
   for (const [phrase, replacement] of Object.entries(PHRASES)) {
     const phraseWords = words(phrase).join(" ");
-    if (expanded.includes(phraseWords)) expanded = expanded.replace(phraseWords, words(replacement).join(" "));
+    if (expanded.includes(phraseWords)) {
+      expanded = expanded.replace(phraseWords, words(replacement).join(" "));
+    }
   }
   return expanded === joined ? cutWords : expanded.split(" ");
 }
